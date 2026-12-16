@@ -1,0 +1,17 @@
+{
+  // Deploy no Cloudflare Workers: `npm run build` gera /dist e `npx wrangler deploy` publica.
+  // O nome precisa ser igual ao do projeto criado no painel da Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "portfolio",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Endereço inexistente → 404.html da pasta mais próxima (a de /en/ fica em inglês).
+    "not_found_handling": "404-page",
+    // Só o formulário passa pelo Worker; o resto é servido direto como arquivo.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

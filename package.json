@@ -11,7 +11,8 @@
     "test": "node --test tests/contact-function.test.ts",
     "test:e2e": "node tests/smoke.mjs",
     "screenshots": "node scripts/shoot.mjs http://localhost:4321 screenshots / /projetos/emdia/",
-    "assets:icons": "node scripts/generate-icons.mjs"
+    "assets:icons": "node scripts/generate-icons.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -24,7 +25,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "playwright": "^1.66.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.175.0"
   },
   "engines": {
     "node": ">=22.6"

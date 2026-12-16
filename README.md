@@ -51,24 +51,31 @@ scripts/                  ← utilitários: ícones, capturas, servidor de previ
 tests/                    ← testes da função e testes de interação
 ```
 
-## Publicar no Cloudflare Pages (gratuito)
+## Publicar na Cloudflare (gratuito)
 
-1. Suba esta pasta para um repositório no GitHub (ou GitLab).
-2. No painel da Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** e
-   escolha o repositório.
-3. Configuração de build:
-   - Framework preset: **Astro**
+O site é publicado como um **Worker com arquivos estáticos** (`wrangler.jsonc`): as páginas
+de `dist/` são servidas direto pela Cloudflare e o Worker (`worker/index.ts`) só atende
+`/api/contact`, o formulário.
+
+1. No painel da Cloudflare: **Workers & Pages → Create application → From Git repository →
+   Continue with GitHub** e escolha o repositório.
+2. Configuração:
+   - Nome do projeto: **`portfolio`** (igual ao `name` em `wrangler.jsonc`)
    - Build command: `npm run build`
-   - Build output directory: `dist`
-   - Variável de ambiente `NODE_VERSION` = `22`
-4. Salve e faça o deploy. A pasta `functions/` é detectada automaticamente e vira
-   a rota `/api/contact`; `public/_headers` aplica a CSP e o cache.
-5. **Domínio:** em *Custom domains*, adicione `gabrielcarreira.com.br` (ou o domínio
-   que usar) e ajuste `url` em `src/config/site.ts` e a linha `Sitemap:` em
+   - Deploy command: `npx wrangler deploy`
+   - Variável de build `NODE_VERSION` = `22` (o `.nvmrc` também indica a versão)
+3. Salve e faça o deploy. A cada envio para `main`, o site é publicado de novo.
+   O endereço inicial fica em `portfolio.<sua-conta>.workers.dev`.
+4. **Domínio:** em *Settings → Domains & Routes*, adicione `gabrielcarreira.com.br` (ou o
+   domínio que usar) e ajuste `url` em `src/config/site.ts` e a linha `Sitemap:` em
    `public/robots.txt`.
 
-Alternativa sem Git: `npm run build && npx wrangler pages deploy dist` (envia
-também `functions/`).
+Sem Git: `npm run deploy` (faz o build e publica com o Wrangler logado na sua conta).
+
+Para testar localmente como na Cloudflare: `npm run build && npx wrangler dev`.
+
+O projeto também funciona no Cloudflare Pages (a pasta `functions/` vira `/api/contact`),
+caso prefira esse produto.
 
 ### Formulário de contato (Resend, plano gratuito)
 
@@ -79,7 +86,7 @@ tempo mínimo de preenchimento) e entrega o e-mail pela API do [Resend](https://
 1. Crie uma conta no Resend e, de preferência, verifique o seu domínio
    (sem domínio verificado, o remetente `onboarding@resend.dev` só envia para o
    e-mail da própria conta — suficiente para testar).
-2. No projeto do Cloudflare Pages, em **Settings → Variables and Secrets**, crie:
+2. No projeto da Cloudflare, em **Settings → Variables and Secrets**, crie:
    - `RESEND_API_KEY` (tipo *Secret*)
    - `CONTACT_TO` — quem recebe, ex.: `gabrielcarreira@outlook.com.br`
    - `CONTACT_FROM` — remetente verificado, ex.: `Portfólio <site@gabrielcarreira.com.br>`
@@ -90,7 +97,7 @@ com o e-mail direto — nada finge ter sido enviado. Para esconder o formulário
 deixe `contactEndpoint: ''` em `src/config/site.ts`.
 
 Para testar a função localmente: copie `.dev.vars.example` para `.dev.vars`,
-preencha e rode `npm run build && npx wrangler pages dev dist`.
+preencha e rode `npm run build && npx wrangler dev`.
 
 ## O que você precisa preencher
 

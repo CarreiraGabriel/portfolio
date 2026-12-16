@@ -1,9 +1,10 @@
 /**
- * POST /api/contact — Cloudflare Pages Function.
+ * POST /api/contact — formulário de contato.
+ * Roda no Worker do site (worker/index.ts) e também como Cloudflare Pages Function.
  *
  * Valida a mensagem e a entrega por e-mail através da API do Resend
  * (plano gratuito: 3.000 e-mails/mês). Variáveis de ambiente, definidas no
- * painel do Cloudflare Pages (Settings → Variables and Secrets):
+ * painel da Cloudflare (Settings → Variables and Secrets):
  *
  *   RESEND_API_KEY  (secret)  chave da API do Resend
  *   CONTACT_TO                e-mail que recebe as mensagens
