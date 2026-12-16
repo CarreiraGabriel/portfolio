@@ -104,7 +104,6 @@ preencha e rode `npm run build && npx wrangler dev`.
 | --- | --- |
 | `src/content/projects/*/emdia.md` | Trocar `links.live` pelo link da loja quando o app for publicado |
 | `src/data/stack.ts` | Revisar a categoria "Ferramentas" (Git e Linux foram inferidos) |
-| `src/assets/photos/` | Substituir `workspace.png` (foto do hero) por um original em alta resolução, com o mesmo nome |
 
 ### Adicionar um projeto
 

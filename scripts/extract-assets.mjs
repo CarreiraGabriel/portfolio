@@ -46,7 +46,6 @@ const crop = (file, [left, top, width, height], dest) =>
   }
   await sharp(data, { raw: { width: W, height: H, channels: C } }).png().toFile(out('photos/gabriel.png'));
 }
-await crop('Desktop - 13.png', [0, 96, 698, 928], 'photos/workspace.png');
 
 // Identidade: as versões em PNG ficam como referência/fallback (OG, e-mail).
 await copyFile(path.join(logoDir, 'Logo horizontal — fundo escuro.png'), out('brand/logo-horizontal-dark.png'));

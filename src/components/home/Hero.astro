@@ -2,7 +2,7 @@
 import { Picture } from 'astro:assets';
 import BrandSymbol from '../ui/BrandSymbol.astro';
 import Icon from '../ui/Icon.astro';
-import workspace from '../../assets/photos/workspace.png';
+import workspace from '../../assets/photos/workspace.webp';
 import { site } from '../../config/site';
 import { getDictionary } from '../../i18n';
 
@@ -28,7 +28,7 @@ const domains = t.hero.domains;
         <Picture
           src={workspace}
           formats={['avif', 'webp']}
-          widths={[420, 698]}
+          widths={[480, 800, 1200, 1487]}
           sizes="(min-width: 1024px) 42vw, 100vw"
           alt=""
           loading="eager"
@@ -206,8 +206,9 @@ const domains = t.hero.domains;
   }
   .frame :global(.photo) {
     object-fit: cover;
-    object-position: 60% 40%;
-    filter: grayscale(1) contrast(1.12) brightness(0.62);
+    /* Enquadra o monitor e o perfil; levemente escurecida para o símbolo se destacar. */
+    object-position: 62% 50%;
+    filter: saturate(0.9) brightness(0.88);
     transform: scale(1.08);
   }
   @supports (animation-timeline: view()) {
@@ -242,8 +243,9 @@ const domains = t.hero.domains;
     width: 42%;
     max-width: 15rem;
     height: auto;
-    right: 12%;
-    top: 14%;
+    /* sobre a tela do monitor, longe do rosto */
+    left: 10%;
+    top: 17%;
     filter: drop-shadow(0 0 2.5rem rgb(54 188 240 / 0.35));
   }
   .hero-figure figcaption {
@@ -476,9 +478,9 @@ const domains = t.hero.domains;
       aspect-ratio: 4 / 4.4;
     }
     .frame :global(.hero-symbol) {
-      width: 38%;
-      right: 10%;
-      top: 12%;
+      width: 34%;
+      left: 12%;
+      top: 15%;
     }
     .status-wrap {
       margin-top: 1rem;
