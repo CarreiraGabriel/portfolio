@@ -13,5 +13,12 @@
     // Só o formulário passa pelo Worker; o resto é servido direto como arquivo.
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Formulário de contato. A chave do Resend NÃO fica aqui: cadastre-a no painel
+  // (Settings → Variables and Secrets) como Secret com o nome RESEND_API_KEY.
+  // Variáveis de texto criadas só no painel são apagadas a cada `wrangler deploy`.
+  "vars": {
+    "CONTACT_TO": "gabrielcarreira@outlook.com.br",
+    "CONTACT_FROM": "Portfólio <site@gabrielcarreira.dev>"
+  }
 }

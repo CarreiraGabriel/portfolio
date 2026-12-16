@@ -80,23 +80,19 @@ caso prefira esse produto.
 
 O formulário envia para `/api/contact`, que valida os dados (campos, honeypot e
 tempo mínimo de preenchimento) e entrega o e-mail pela API do [Resend](https://resend.com)
-— 3.000 e-mails/mês grátis.
+— 3.000 e-mails/mês grátis. O domínio `gabrielcarreira.dev` está verificado no Resend.
 
-1. Crie uma conta no Resend e, de preferência, verifique o seu domínio
-   (sem domínio verificado, o remetente `onboarding@resend.dev` só envia para o
-   e-mail da própria conta — suficiente para testar).
-2. No projeto da Cloudflare, em **Settings → Variables and Secrets**, crie:
-   - `RESEND_API_KEY` (tipo *Secret*)
-   - `CONTACT_TO` — quem recebe, ex.: `gabrielcarreira@outlook.com.br`
-   - `CONTACT_FROM` — remetente verificado, ex.: `Portfólio <site@gabrielcarreira.dev>`
-3. Faça um novo deploy.
+- `CONTACT_TO` (quem recebe) e `CONTACT_FROM` (remetente) ficam em `wrangler.jsonc`, em `vars`.
+- `RESEND_API_KEY` fica só no painel da Cloudflare, no Worker, em **Settings → Variables and
+  Secrets**, como **Secret**. Secrets são preservados a cada deploy; variáveis de texto criadas
+  só no painel são apagadas pelo `wrangler deploy`.
 
-Sem essas variáveis a função responde `503` e o site mostra uma mensagem de erro
-com o e-mail direto — nada finge ter sido enviado. Para esconder o formulário,
-deixe `contactEndpoint: ''` em `src/config/site.ts`.
+Sem a chave, a função responde `503` e o site mostra uma mensagem de erro com o e-mail
+direto — nada finge ter sido enviado. Para esconder o formulário, deixe
+`contactEndpoint: ''` em `src/config/site.ts`.
 
-Para testar a função localmente: copie `.dev.vars.example` para `.dev.vars`,
-preencha e rode `npm run build && npx wrangler dev`.
+Para testar a função localmente: copie `.dev.vars.example` para `.dev.vars`, preencha a chave
+e rode `npm run build && npx wrangler dev`.
 
 ## O que você precisa preencher
 
