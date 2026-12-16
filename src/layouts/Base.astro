@@ -1,0 +1,106 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+import { getDictionary, localeList, switchPath, defaultLocale } from '../i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Caminho de uma imagem em /public para Open Graph. */
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  /** Página inicial usa âncoras locais; as demais apontam para "/#secao". */
+  isHome?: boolean;
+}
+
+const t = getDictionary(Astro.currentLocale);
+const {
+  title,
+  description = t.meta.description,
+  ogImage = '/og.png',
+  ogType = 'website',
+  noindex = false,
+  isHome = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} — ${site.name}` : t.meta.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
+
+const alternates = noindex
+  ? []
+  : localeList.map((l) => ({ lang: getDictionary(l).meta.htmlLang, href: new URL(switchPath(Astro.url.pathname, l), Astro.site).href }));
+const xDefault = new URL(switchPath(Astro.url.pathname, defaultLocale), Astro.site).href;
+
+const sameAs = [site.links.github, site.links.linkedin].filter(Boolean);
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: t.hero.eyebrow,
+  url: site.url,
+  image: new URL('/og.png', Astro.site).href,
+  address: { '@type': 'PostalAddress', addressLocality: 'Jundiaí', addressRegion: 'SP', addressCountry: 'BR' },
+  knowsAbout: ['PHP', 'JavaScript', 'React', 'React Native', 'Node.js', 'Python', 'MySQL', 'Docker'],
+  ...(sameAs.length ? { sameAs } : {}),
+};
+---
+
+<!doctype html>
+<html lang={t.meta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="preload" href={geistWoff2} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0b0f1a" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={t.meta.ogLocale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name} — ${t.hero.eyebrow}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
+
+    <!-- Marca a página como "com JS" antes da pintura: revelações só se aplicam aqui. -->
+    <script is:inline>document.documentElement.classList.add('js')</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">{t.a11y.skip}</a>
+    <Header isHome={isHome} />
+    <main id="conteudo" tabindex="-1">
+      <slot />
+    </main>
+    <Footer isHome={isHome} />
+    <script>
+      import '../scripts/reveal';
+      import '../scripts/spotlight';
+    </script>
+  </body>
+</html>

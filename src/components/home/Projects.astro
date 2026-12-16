@@ -1,0 +1,406 @@
+---
+import ProjectFrame from '../project/ProjectFrame.astro';
+import Icon from '../ui/Icon.astro';
+import { getProjects, projectSlug } from '../../lib/projects';
+import { getDictionary, localePath } from '../../i18n';
+
+const t = getDictionary(Astro.currentLocale);
+const projects = await getProjects(Astro.currentLocale);
+const total = String(projects.length).padStart(2, '0');
+---
+
+<section class="projects section" data-spot id="projetos" aria-labelledby="projetos-title" data-gallery>
+  <div class="container head">
+    <p class="eyebrow" data-reveal>03 — {t.projects.label}</p>
+    <h2 class="h-section" id="projetos-title" data-reveal-lines>
+      <span class="line-mask"><span>{t.projects.title}</span></span>
+    </h2>
+    <p class="lead" data-reveal>{t.projects.lead}</p>
+    <div class="controls" data-reveal>
+      <p class="counter mono" aria-hidden="true">
+        <span data-gallery-current>01</span>
+        <span class="of">/</span>
+        <span>{total}</span>
+      </p>
+      <button class="ctrl" type="button" data-gallery-prev aria-label={t.projects.prev}>
+        <Icon name="arrow-left" />
+      </button>
+      <button class="ctrl" type="button" data-gallery-next aria-label={t.projects.next}>
+        <Icon name="arrow-right" />
+      </button>
+    </div>
+  </div>
+
+  <div
+    class="track"
+    data-gallery-track
+    tabindex="0"
+    role="region"
+    aria-roledescription="carrossel"
+    aria-label={t.projects.title}
+  >
+    <ol role="list" class="cards">
+      {
+        projects.map((p, i) => {
+          const slug = projectSlug(p);
+          return (
+            <li class="card" data-gallery-card style={`--i:${i}`}>
+              <a class="card-link" href={localePath(`/projetos/${slug}/`, Astro.currentLocale)} draggable="false">
+                <div class="card-media" data-cursor-target>
+                  <ProjectFrame
+                    src={p.data.cover}
+                    alt={p.data.coverAlt}
+                    frame={p.data.frame}
+                    label={p.data.frameLabel}
+                    lowRes={p.data.lowRes}
+                    sizes="(min-width: 960px) 52vw, 86vw"
+                    vt={`cover-${slug}`}
+                  />
+                </div>
+                <div class="card-meta">
+                  <span class="idx mono" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <div class="card-text">
+                    <p class="kind mono">{p.data.kind}</p>
+                    <h3 class="card-title">{p.data.title}</h3>
+                    <p class="card-summary">{p.data.summary}</p>
+                    {p.data.stack.length > 0 && (
+                      <ul role="list" class="tags mono" aria-label={t.project.stack}>
+                        {p.data.stack.map((s) => (
+                          <li>{s}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <span class="open" aria-hidden="true">
+                    <Icon name="arrow-up-right" />
+                  </span>
+                </div>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+
+  <div class="container">
+    <div class="rail" aria-hidden="true"><span data-gallery-progress></span></div>
+  </div>
+
+  <div class="cursor mono" aria-hidden="true" data-gallery-cursor>{t.projects.open}</div>
+</section>
+
+<script>
+  import '../../scripts/gallery';
+</script>
+
+<style>
+  .projects {
+    background: var(--ink-900);
+    overflow: clip;
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 1.5rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .head .eyebrow {
+    grid-column: 1 / -1;
+  }
+  .head h2 {
+    grid-column: 1 / 7;
+  }
+  .head .lead {
+    grid-column: 7 / 11;
+    align-self: end;
+    font-size: var(--fs-base);
+  }
+  .controls {
+    grid-column: 11 / -1;
+    align-self: end;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .counter {
+    display: flex;
+    gap: 0.35rem;
+    margin-right: 0.75rem;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .counter :first-child {
+    color: var(--text);
+  }
+  .of {
+    color: var(--text-dim);
+  }
+  .ctrl {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s,
+      opacity 0.3s;
+  }
+  .ctrl:hover:not(:disabled) {
+    background: var(--text);
+    color: var(--ink-950);
+    box-shadow: none;
+  }
+  .ctrl:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* ---------- Trilho horizontal ---------- */
+  .track {
+    --edge: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter)));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+    cursor: grab;
+    outline-offset: -2px;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .track.is-dragging .card-link {
+    pointer-events: none;
+  }
+  .cards {
+    display: flex;
+    gap: clamp(1.25rem, 3vw, 3rem);
+    width: max-content;
+    padding-inline: var(--edge);
+    padding-bottom: 1rem;
+  }
+  .card {
+    scroll-snap-align: start;
+    width: clamp(18rem, 44vw, 40rem);
+  }
+  .card:first-child {
+    width: clamp(18rem, 56vw, 54rem);
+  }
+  .card:nth-child(even) {
+    margin-top: clamp(0rem, 5vw, 4.5rem);
+  }
+  .card-link {
+    display: grid;
+    gap: 1.5rem;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+  .card-media {
+    position: relative;
+    aspect-ratio: 16 / 10.5;
+    transform: perspective(1100px) translateY(var(--lift, 0)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.9s var(--ease-out);
+  }
+  /* Enquanto o mouse se move, a inclinação responde rápido; ao sair, volta devagar. */
+  .card-media.is-tilting {
+    transition: transform 0.25s var(--ease-out);
+  }
+  /* Reflexo de luz que acompanha o cursor sobre a captura */
+  .card-media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 10px;
+    background: radial-gradient(45% 55% at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.16), transparent 70%);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-out);
+    pointer-events: none;
+  }
+  .card-media.is-tilting::after {
+    opacity: 1;
+  }
+  .card:first-child .card-media {
+    aspect-ratio: 16 / 9.5;
+  }
+  .card-link:hover .card-media {
+    --lift: -6px;
+  }
+  /* Celular no card: ocupa a altura disponível e a largura vem da proporção da tela */
+  .card .card-media :global(.is-device .phone) {
+    --bezel: clamp(4px, 0.55vw, 7px);
+    --pad: clamp(1.5rem, 3.2vw, 2.5rem);
+    position: absolute;
+    top: var(--pad);
+    bottom: var(--pad);
+    left: 50%;
+    translate: -50% 0;
+    width: auto;
+  }
+  .card-link:hover .card-media :global(.shot img) {
+    transform: scale(1.035);
+  }
+  .card-link:hover .card-media :global(.phone img) {
+    transform: none;
+  }
+
+  .card-meta {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr auto;
+    align-items: start;
+    gap: 0 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .idx {
+    padding-top: 0.25rem;
+    font-size: var(--fs-xs);
+    color: var(--cyan);
+  }
+  .kind {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+  .card-title {
+    margin-top: 0.35rem;
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .card-summary {
+    margin-top: 0.75rem;
+    max-width: 46ch;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-size: 0.6875rem;
+  }
+  .tags li {
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    color: var(--text-muted);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .open {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition:
+      background 0.35s,
+      transform 0.5s var(--ease-out),
+      box-shadow 0.35s;
+  }
+  .card-link:hover .open,
+  .card-link:focus-visible .open {
+    background: var(--brand);
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+  .card-link:focus-visible {
+    outline-offset: 8px;
+  }
+
+  /* ---------- Progresso ---------- */
+  .rail {
+    position: relative;
+    height: 1px;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    background: var(--line);
+    overflow: hidden;
+  }
+  .rail span {
+    position: absolute;
+    inset: 0;
+    background: var(--brand);
+    transform-origin: left;
+    transform: scaleX(var(--p, 0.33));
+    transition: transform 0.2s linear;
+  }
+
+  /* ---------- Cursor "Ver estudo de caso" ---------- */
+  .cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 7.5rem;
+    height: 7.5rem;
+    padding: 1rem;
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--brand);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.3s,
+      scale 0.45s var(--ease-out);
+  }
+  .cursor.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (max-width: 960px) {
+    .head h2,
+    .head .lead {
+      grid-column: 1 / -1;
+    }
+    .controls {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .card,
+    .card:first-child {
+      width: min(86vw, 30rem);
+    }
+    .card:nth-child(even) {
+      margin-top: 0;
+    }
+    .card-media,
+    .card:first-child .card-media {
+      aspect-ratio: 4 / 3.2;
+    }
+    .card-meta {
+      grid-template-columns: 2rem 1fr auto;
+    }
+  }
+
+  @media (hover: none) {
+    .track {
+      cursor: auto;
+    }
+    .cursor {
+      display: none;
+    }
+  }
+</style>

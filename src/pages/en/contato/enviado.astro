@@ -1,0 +1,13 @@
+---
+/* Confirmação para envios sem JavaScript (a função redireciona para cá). */
+import Base from '../../../layouts/Base.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import { getDictionary, localePath } from '../../../i18n';
+const t = getDictionary(Astro.currentLocale);
+---
+
+<Base title={t.sent.okTitle} noindex>
+  <Notice title={t.sent.okTitle} cta={t.sent.back} href={localePath('/', Astro.currentLocale)}>
+    <p>{t.sent.okBody}</p>
+  </Notice>
+</Base>

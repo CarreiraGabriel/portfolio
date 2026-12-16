@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /contato/
+
+Sitemap: https://gabrielcarreira.com.br/sitemap-index.xml

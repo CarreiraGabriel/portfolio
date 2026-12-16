@@ -1,0 +1,64 @@
+---
+/**
+ * Seletor de idioma: links para a mesma página em cada idioma (sem JS).
+ * O idioma atual fica marcado com aria-current.
+ */
+import { getDictionary, localeList, switchPath, type Locale } from '../../i18n';
+
+interface Props {
+  class?: string;
+}
+
+const current = (Astro.currentLocale ?? 'pt-br') as Locale;
+const t = getDictionary(current);
+const path = Astro.url.pathname;
+---
+
+<nav class:list={['lang', Astro.props.class]} aria-label={t.lang.label}>
+  {
+    localeList.map((l) => {
+      const htmlLang = getDictionary(l).meta.htmlLang;
+      return (
+        <a
+          href={switchPath(path, l)}
+          hreflang={htmlLang}
+          lang={htmlLang}
+          aria-current={l === current ? 'true' : undefined}
+          data-lang-link
+        >
+          <span aria-hidden="true">{t.lang.short[l]}</span>
+          <span class="sr-only">{t.lang.names[l]}</span>
+        </a>
+      );
+    })
+  }
+</nav>
+
+<style>
+  .lang {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .lang a {
+    padding: 0.35rem 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    color: var(--text-muted);
+    border-radius: 999px;
+    transition:
+      color 0.25s,
+      background-color 0.25s;
+  }
+  .lang a:hover {
+    color: var(--text);
+  }
+  .lang a[aria-current='true'] {
+    color: var(--text);
+    background: rgb(255 255 255 / 0.1);
+  }
+</style>

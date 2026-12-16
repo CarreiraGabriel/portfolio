@@ -1,0 +1,390 @@
+---
+/** Página de um estudo de caso — usada pelas rotas de cada idioma. */
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectFrame from '../../components/project/ProjectFrame.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { projectSlug, type Project } from '../../lib/projects';
+import { getDictionary, localePath } from '../../i18n';
+
+interface Props {
+  project: Project;
+  next: Project;
+  index: number;
+  total: number;
+}
+
+const { project, next, index, total } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+const t = getDictionary(Astro.currentLocale);
+const slug = projectSlug(project);
+const nextSlug = projectSlug(next);
+const num = (n: number) => String(n).padStart(2, '0');
+const repos = [
+  ...(d.links.repo ? [{ label: t.project.repo, url: d.links.repo }] : []),
+  ...d.links.repos.map((r) => ({ label: `${t.project.repo} · ${r.label}`, url: r.url })),
+];
+const hasLinks = d.links.live || repos.length > 0;
+---
+
+<Base title={d.title} description={d.summary} ogType="article">
+  <article class="case" data-spot>
+    <header class="case-head container">
+      <a class="back mono" href={`${localePath('/', Astro.currentLocale)}#projetos`}>
+        <Icon name="arrow-left" />
+        {t.project.back}
+      </a>
+      <p class="eyebrow">{t.project.caseLabel} {num(index + 1)} / {num(total)}</p>
+      <h1 class="case-title">{d.title}</h1>
+      <p class="case-summary">{d.summary}</p>
+
+      <dl class="facts">
+        <div>
+          <dt class="mono">{t.project.type}</dt>
+          <dd>{d.kind}{d.year && ` · ${d.year}`}</dd>
+        </div>
+        {
+          d.stack.length > 0 && (
+            <div>
+              <dt class="mono">{t.project.stack}</dt>
+              <dd>{d.stack.join(' · ')}</dd>
+            </div>
+          )
+        }
+        {
+          d.role && (
+            <div>
+              <dt class="mono">{t.project.role}</dt>
+              <dd>{d.role}</dd>
+            </div>
+          )
+        }
+        {
+          hasLinks && (
+            <div>
+              <dt class="mono">{t.project.links}</dt>
+              <dd class="links">
+                {d.links.live && (
+                  <a class="link" href={d.links.live} target="_blank" rel="noopener noreferrer">
+                    {t.project.live} <Icon name="arrow-up-right" />
+                    <span class="sr-only">{t.a11y.external}</span>
+                  </a>
+                )}
+                {repos.map((r) => (
+                  <a class="link" href={r.url} target="_blank" rel="noopener noreferrer">
+                    {r.label} <Icon name="arrow-up-right" />
+                    <span class="sr-only">{t.a11y.external}</span>
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+      </dl>
+    </header>
+
+    <div class="case-cover container">
+      <div class:list={['stage', { bare: d.frame === 'device' || d.lowRes }]}>
+      <ProjectFrame
+        contain
+        src={d.cover}
+        alt={d.coverAlt}
+        frame={d.frame}
+        label={d.frameLabel}
+        lowRes={d.lowRes}
+        sizes="(min-width: 1400px) 84rem, 94vw"
+        eager
+        vt={`cover-${slug}`}
+        scroll={d.coverScroll}
+      />
+      </div>
+    </div>
+
+    <div class="case-body container">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      d.gallery.length > 0 && (
+        <section class:list={['case-gallery container', { phones: d.frame === 'device' }]} aria-label={t.project.gallery}>
+          {d.gallery.map((g) => (
+            <figure>
+              <div class:list={['stage', { bare: d.frame === 'device' || d.lowRes }]}>
+                <ProjectFrame
+                  contain
+                  src={g.src}
+                  alt={g.alt}
+                  frame={d.frame}
+                  label={d.frameLabel}
+                  lowRes={d.lowRes}
+                  sizes="(min-width: 1400px) 84rem, 94vw"
+                />
+              </div>
+              {g.caption && <figcaption class="mono">{g.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      total > 1 && (
+        <nav class="next container" aria-label={t.project.next}>
+          <a href={localePath(`/projetos/${nextSlug}/`, Astro.currentLocale)}>
+            <span class="mono">{t.project.next}</span>
+            <span class="next-title">
+              {next.data.title}
+              <Icon name="arrow-right" />
+            </span>
+          </a>
+        </nav>
+      )
+    }
+  </article>
+</Base>
+
+<style>
+  .case {
+    padding-top: calc(var(--header-h) + clamp(2rem, 6vw, 5rem));
+  }
+  .case-head {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 1.5rem;
+  }
+  .case-head > * {
+    grid-column: 1 / -1;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-self: start;
+    margin-bottom: 2rem;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.3s;
+  }
+  .back:hover {
+    color: var(--text);
+  }
+  .back :global(.icon) {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .back:hover :global(.icon) {
+    transform: translateX(-3px);
+  }
+  .case-title {
+    font-size: clamp(3rem, 1rem + 8vw, 9rem);
+    font-weight: 600;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    text-wrap: balance;
+    animation: fade-up 0.9s var(--ease-out) both;
+  }
+  .case-summary {
+    grid-column: 1 / 8;
+    font-size: var(--fs-xl);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    color: var(--text-muted);
+    text-wrap: pretty;
+    animation: fade-up 0.9s var(--ease-out) 0.08s both;
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 1.5rem var(--gutter);
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .facts dt {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .facts dd {
+    margin-top: 0.4rem;
+    font-size: var(--fs-sm);
+  }
+  .facts .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .case-cover {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .stage {
+    padding: clamp(1rem, 5vw, 4.5rem);
+    border-radius: 14px;
+    background:
+      radial-gradient(60% 70% at 50% 35%, rgb(47 128 237 / 0.22), transparent 70%),
+      linear-gradient(160deg, var(--ink-850), var(--ink-900));
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* Aparelho e capturas pequenas já têm o próprio fundo */
+  .stage.bare {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .stage > :global(.pframe) {
+    height: auto;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 50px 100px -40px rgb(0 0 0 / 0.8);
+  }
+  .case-cover :global(.shot img) {
+    height: auto;
+  }
+  .case-cover :global(.is-lowres .shot),
+  .case-cover :global(.is-device .shot) {
+    min-height: clamp(22rem, 50vw, 36rem);
+  }
+  .case-cover :global(.is-lowres) {
+    --native: 420px;
+  }
+  .case-cover :global(.is-device) {
+    --native: 340px;
+  }
+  .case-cover :global(.is-device .phone) {
+    --bezel: 12px;
+  }
+  .case-gallery :global(.is-device) {
+    --native: 300px;
+  }
+
+  .case-body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .prose {
+    grid-column: 4 / 11;
+    font-size: var(--fs-lg);
+    line-height: 1.7;
+    color: #c8cfdb;
+  }
+  .prose :global(h2) {
+    margin-top: 3.5rem;
+    margin-bottom: 1rem;
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .prose :global(h2::before) {
+    content: '//';
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--cyan);
+  }
+  .prose :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .prose :global(p + p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-top: 1rem;
+  }
+  .prose :global(ul) {
+    padding-left: 1.25rem;
+  }
+  .prose :global(li + li) {
+    margin-top: 0.5rem;
+  }
+  .prose :global(li::marker) {
+    color: var(--cyan);
+  }
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .prose :global(code) {
+    padding: 0.1em 0.35em;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    border-radius: 4px;
+    background: var(--ink-800);
+    color: var(--text);
+  }
+
+  .case-gallery {
+    display: grid;
+    gap: var(--gutter);
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  /* Telas de celular lado a lado */
+  .case-gallery.phones {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  }
+  .case-gallery figcaption {
+    margin-top: 0.75rem;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .next {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+  .next a {
+    display: grid;
+    gap: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .next .mono {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .next-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: var(--fs-3xl);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    transition: color 0.3s;
+  }
+  .next-title :global(.icon) {
+    width: 0.7em;
+    height: 0.7em;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .next a:hover .next-title {
+    color: var(--cyan);
+  }
+  .next a:hover .next-title :global(.icon) {
+    transform: translateX(0.2em);
+  }
+
+  @media (max-width: 960px) {
+    .case-summary,
+    .prose {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

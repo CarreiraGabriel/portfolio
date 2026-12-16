@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CaseStudy from '../../../components/project/CaseStudy.astro';
+import { getProjects, projectSlug } from '../../../lib/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects('en');
+  return projects.map((project, i) => ({
+    params: { slug: projectSlug(project) },
+    props: { project, index: i, next: projects[(i + 1) % projects.length], total: projects.length },
+  }));
+}) satisfies GetStaticPaths;
+---
+
+<CaseStudy {...Astro.props} />

@@ -1,0 +1,207 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../../assets/photos/gabriel.webp';
+import { getDictionary } from '../../i18n';
+
+const t = getDictionary(Astro.currentLocale);
+---
+
+<section class="about section on-paper" id="sobre" aria-labelledby="sobre-title">
+  <div class="container about-grid">
+    <figure class="portrait" data-reveal>
+      <div class="portrait-img">
+        <Image
+          src={portrait}
+          widths={[360, 540, 720, 1064]}
+          sizes="(min-width: 900px) 22rem, 70vw"
+          alt={t.about.portraitAlt}
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="mono">
+        <span>{t.about.portraitCaption}</span>
+      </figcaption>
+    </figure>
+
+    <div class="about-copy">
+      <p class="eyebrow" data-reveal>01 — {t.about.label}</p>
+      <h2 class="h-section about-title" id="sobre-title" data-reveal-lines>
+        {t.about.title.map((line, i) => <span class="line-mask" style={`--i:${i}`}><span>{line}</span></span>)}
+      </h2>
+      <div class="about-body">
+        {t.about.body.map((p, i) => <p data-reveal style={`--i:${i}`}>{p}</p>)}
+      </div>
+
+      <div class="caps">
+        <h3 class="caps-title mono" data-reveal>{t.about.capsTitle}</h3>
+        <ol role="list" class="caps-list">
+          {
+            t.about.caps.map((cap, i) => (
+              <li data-reveal style={`--i:${i}`}>
+                <span class="mono idx">{String(i + 1).padStart(2, '0')}</span>
+                <span class="cap">{cap}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    background: var(--paper);
+    color: var(--paper-ink);
+    color-scheme: light;
+  }
+  .about :focus-visible {
+    outline-color: var(--cyan-ink);
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 4rem;
+    align-items: start;
+  }
+
+  /* ---------- Retrato ---------- */
+  .portrait {
+    grid-column: 1 / 6;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .portrait-img {
+    position: relative;
+    width: min(100%, 22rem);
+    aspect-ratio: 33 / 46;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--ink-900);
+    box-shadow: 0 30px 60px -30px rgb(11 15 26 / 0.45);
+  }
+  .portrait-img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    transition: transform 1.2s var(--ease-out);
+  }
+  .portrait:hover .portrait-img :global(img) {
+    transform: scale(1.02);
+  }
+  .portrait figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: min(100%, 22rem);
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--paper-line);
+    font-size: var(--fs-xs);
+    color: var(--paper-muted);
+  }
+
+  /* ---------- Texto ---------- */
+  .about-copy {
+    grid-column: 7 / -1;
+    display: grid;
+    gap: 2rem;
+  }
+  .about-title {
+    margin-top: 0.5rem;
+  }
+  .about-title .line-mask:last-child > span {
+    font-weight: 300;
+    color: var(--paper-muted);
+  }
+  .about-body {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 52ch;
+    font-size: var(--fs-lg);
+    line-height: 1.6;
+    color: #283142;
+    text-wrap: pretty;
+  }
+  .about-body p:first-child::first-line {
+    font-weight: 500;
+    color: var(--paper-ink);
+  }
+
+  .caps {
+    margin-top: 2rem;
+  }
+  .caps-title {
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+    padding-bottom: 1rem;
+  }
+  .caps-list {
+    border-top: 1px solid var(--paper-line);
+  }
+  .caps-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr;
+    align-items: baseline;
+    padding-block: 1.05rem;
+    border-bottom: 1px solid var(--paper-line);
+    font-size: var(--fs-xl);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .caps-list li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--brand-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .caps-list li:hover::after {
+    transform: scaleX(1);
+  }
+  .idx {
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--cyan-ink);
+  }
+  .cap {
+    transition: transform 0.5s var(--ease-out);
+  }
+  .caps-list li:hover .cap {
+    transform: translateX(0.5rem);
+  }
+
+  @media (max-width: 900px) {
+    .portrait,
+    .about-copy {
+      grid-column: 1 / -1;
+    }
+    .portrait {
+      position: relative;
+      top: 0;
+    }
+    .portrait-img,
+    .portrait figcaption {
+      width: min(72%, 20rem);
+    }
+    .caps-list li {
+      grid-template-columns: 2.75rem 1fr;
+    }
+  }
+</style>

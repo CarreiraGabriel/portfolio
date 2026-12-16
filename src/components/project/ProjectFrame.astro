@@ -1,0 +1,287 @@
+---
+/**
+ * Moldura de uma captura de projeto: janela de navegador, aparelho ou nenhuma.
+ * Capturas em baixa resolução (lowRes) são exibidas em tamanho contido,
+ * centralizadas sobre um fundo composto, para não ficarem borradas.
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  frame?: 'browser' | 'device' | 'plain';
+  label?: string;
+  lowRes?: boolean;
+  sizes?: string;
+  eager?: boolean;
+  /** Nome para a transição entre páginas (card → estudo de caso). */
+  vt?: string;
+  /** Limita a largura a ~1,6× a largura original (evita ampliar demais). */
+  contain?: boolean;
+  /** Celular com a tela rolando junto com a página (ver coverScroll no esquema). */
+  scroll?: { src: ImageMetadata; bar: ImageMetadata; band: number; color: string };
+}
+
+const { src, alt, frame = 'browser', label, lowRes = false, sizes = '100vw', eager = false, vt, contain = false, scroll } = Astro.props;
+// Tela rolável: quanto a tela comprida precisa subir (em % da própria altura) para
+// a última linha encostar na barra inferior.
+const screenH = src.height * (scroll ? scroll.src.width / src.width : 1);
+const scrollShift = scroll ? ((scroll.src.height - (screenH - scroll.bar.height)) / scroll.src.height) * 100 : 0;
+const style = [vt && `view-transition-name:${vt}`, contain && !lowRes && frame !== 'device' && `max-width:${Math.round(src.width * 1.6)}px;margin-inline:auto`]
+  .filter(Boolean)
+  .join(';');
+const widths = [480, 800, 1200, 1600].filter((w) => w < src.width);
+widths.push(src.width);
+---
+
+<div
+  class:list={['pframe', `is-${frame}`, { 'is-lowres': lowRes }]}
+  style={style || undefined}
+>
+  {
+    frame === 'browser' && (
+      <div class="chrome" aria-hidden="true">
+        <span class="dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        {label && <span class="url mono">{label}</span>}
+      </div>
+    )
+  }
+  <div class="shot">
+    {
+      frame === 'device' && scroll ? (
+        <div
+          class="phone is-scroller"
+          style={`--ar:${src.width}/${src.height};--band:${scroll.band / screenH};--screen:${scroll.color};--shift:${scrollShift.toFixed(3)}`}
+        >
+          <span class="island" aria-hidden="true" />
+          <span class="scroller-band" aria-hidden="true" />
+          <div class="scroller-content">
+            <Picture
+              src={scroll.src}
+              alt={alt}
+              formats={['avif', 'webp']}
+              widths={[400, 700, scroll.src.width]}
+              sizes={sizes}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </div>
+          <div class="scroller-bar" aria-hidden="true">
+            <Picture src={scroll.bar} alt="" formats={['avif', 'webp']} widths={[400, 700, scroll.bar.width]} sizes={sizes} />
+          </div>
+        </div>
+      ) : frame === 'device' ? (
+        <div class="phone" style={`--ar:${src.width}/${src.height}`}>
+          <span class="island" aria-hidden="true" />
+          <Picture
+            src={src}
+            alt={alt}
+            formats={['avif', 'webp']}
+            widths={widths}
+            sizes={sizes}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+        </div>
+      ) : (
+        <Picture
+          src={src}
+          alt={alt}
+          formats={['avif', 'webp']}
+          widths={widths}
+          sizes={lowRes ? `${Math.round(src.width * 1.6)}px` : sizes}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .pframe {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: clip; /* clip, não hidden: hidden vira contêiner de rolagem e trava as animações ligadas à rolagem */
+    border-radius: 10px;
+    background: var(--ink-850);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .chrome {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    background: var(--ink-800);
+    border-bottom: 1px solid var(--line);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink-700);
+  }
+  .url {
+    flex: 1;
+    max-width: 22rem;
+    margin-inline: auto;
+    padding: 0.2rem 0.75rem;
+    overflow: hidden;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    border-radius: 6px;
+    background: var(--ink-900);
+  }
+  .shot {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: clip;
+    background: #fff;
+  }
+  .shot :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  /* Aparelho / capturas pequenas: centralizado num fundo azul profundo */
+  .is-device .shot,
+  .is-lowres .shot {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+    padding: 8% 6%;
+    background:
+      radial-gradient(70% 60% at 50% 40%, rgb(47 128 237 / 0.35), transparent 70%),
+      linear-gradient(160deg, var(--deep-800), var(--deep-900));
+  }
+  /* Captura pequena: a <img> vira o item do grid; assim as porcentagens medem a área da moldura */
+  .is-lowres .shot :global(picture) {
+    display: contents;
+  }
+  .is-lowres .shot :global(img) {
+    width: auto;
+    height: auto;
+    max-width: min(100%, var(--native, 280px));
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 6px;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.6);
+  }
+
+  /* Celular: aro escuro, cantos arredondados e a câmera no topo da tela */
+  .phone {
+    --bezel: 10px;
+    position: relative;
+    width: min(100% - 2 * var(--bezel), var(--native, 280px));
+    aspect-ratio: var(--ar);
+    overflow: clip;
+    /* raio proporcional ao aparelho (largura / altura), para não cortar a tela em tamanhos pequenos */
+    border-radius: 12% / 5.4%;
+    background: #05070c;
+    box-shadow:
+      0 0 0 var(--bezel) #070a12,
+      0 0 0 calc(var(--bezel) + 1.5px) #2c3550,
+      0 0 0 calc(var(--bezel) + 2.5px) rgb(0 0 0 / 0.5),
+      0 40px 80px -24px rgb(0 0 0 / 0.75);
+  }
+  /* bloco, não "contents": com contents o Chrome não dispara o loading="lazy" */
+  .phone :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .phone :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  /* Tela rolável: conteúdo comprido sob a faixa de status e a barra inferior fixas */
+  .phone.is-scroller {
+    background: var(--screen);
+  }
+  .phone.is-scroller :global(picture) {
+    height: auto;
+  }
+  .phone.is-scroller :global(img) {
+    height: auto;
+  }
+  .scroller-band {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(var(--band) * 100%);
+    background: var(--screen);
+  }
+  .scroller-content {
+    position: absolute;
+    inset: 0 0 auto;
+    will-change: translate;
+  }
+  .scroller-bar {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .phone.is-scroller {
+        view-timeline: --phone block;
+      }
+      .scroller-content {
+        animation: phone-scroll linear both;
+      }
+      /* A linha do tempo fica numa regra à parte: o minificador junta animation-timeline
+       ao atalho "animation", e o navegador descarta a regra inteira. */
+      .is-scroller .scroller-content {
+        animation-timeline: --phone;
+        animation-range: cover 22% cover 78%;
+      }
+    }
+  }
+  @keyframes phone-scroll {
+    to {
+      translate: 0 calc(var(--shift) * -1%);
+    }
+  }
+
+  .island {
+    position: absolute;
+    z-index: 2;
+    top: 1.6%;
+    left: 50%;
+    translate: -50% 0;
+    width: 28%;
+    aspect-ratio: 3.4;
+    border-radius: 999px;
+    background: #05070c;
+  }
+  .is-lowres {
+    --native: 290px;
+  }
+  .is-plain {
+    background: transparent;
+    box-shadow: none;
+  }
+</style>

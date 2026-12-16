@@ -1,0 +1,193 @@
+---
+/**
+ * Símbolo da marca em SVG.
+ *
+ * Geometria medida diretamente do arquivo oficial "Só o símbolo" (1024×1024):
+ * três traços com terminações arredondadas — um "<", um ">" e uma barra —
+ * espessura 72,8 e gradiente linear a 45° do ciano ao violeta. As cores
+ * de cada versão (escura/clara) foram amostradas dos PNGs originais.
+ *
+ * O desenho é idêntico ao logotipo; ser vetorial permite animar cada traço.
+ */
+interface Props {
+  variant?: 'dark' | 'light' | 'mono';
+  /** Ativa a animação de abertura "< / >" → símbolo (usada no hero). */
+  animated?: boolean;
+  class?: string;
+  title?: string;
+}
+
+const { variant = 'dark', animated = false, class: className, title } = Astro.props;
+const uid = `bs-${Math.random().toString(36).slice(2, 8)}`;
+const stops =
+  variant === 'light'
+    ? ['#1E80BD', '#634DE0']
+    : ['#36BCF0', '#7573F4'];
+const stroke = variant === 'mono' ? 'currentColor' : `url(#${uid})`;
+---
+
+<svg
+  class:list={['brand-symbol', className, { 'is-animated': animated }]}
+  viewBox="236 185 550 646"
+  xmlns="http://www.w3.org/2000/svg"
+  role={title ? 'img' : undefined}
+  aria-label={title}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+  overflow="visible"
+>
+  {
+    variant !== 'mono' && (
+      <defs>
+        <linearGradient id={uid} gradientUnits="userSpaceOnUse" x1="347.5" y1="347.5" x2="652" y2="652">
+          <stop offset="0" stop-color={stops[0]} />
+          <stop offset="1" stop-color={stops[1]} />
+        </linearGradient>
+      </defs>
+    )
+  }
+  <g
+    fill="none"
+    stroke={stroke}
+    stroke-width="72.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <g class="bs-part bs-lt" data-depth="0.6"><path pathLength="1" d="M446.5 300 277.4 469 446.5 638" /></g>
+    <g class="bs-part bs-sl" data-depth="1"><path pathLength="1" d="M520 226.5 745 451.5" /></g>
+    <g class="bs-part bs-gt" data-depth="0.8"><path pathLength="1" d="M463.5 452 632.6 621 463.5 790" /></g>
+  </g>
+</svg>
+
+<style>
+  .brand-symbol {
+    overflow: visible;
+  }
+
+  .bs-part {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /*
+   * Abertura: os três traços aparecem lado a lado como "< / >" e se
+   * reorganizam no símbolo. Só roda se a página tiver JS (.js) e o usuário
+   * não preferir movimento reduzido; caso contrário o símbolo já está pronto.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .is-animated .bs-part {
+      animation:
+        bs-draw 0.7s var(--ease-out) both,
+        var(--bs-move) 1.15s var(--ease-in-out) 0.85s both;
+    }
+    :global(.js) .is-animated .bs-part path {
+      stroke-dasharray: 1;
+      animation: bs-stroke 0.75s var(--ease-out) both;
+    }
+    :global(.js) .is-animated .bs-lt {
+      --bs-move: bs-lt;
+    }
+    :global(.js) .is-animated .bs-sl {
+      --bs-move: bs-sl;
+    }
+    :global(.js) .is-animated .bs-gt {
+      --bs-move: bs-gt;
+    }
+    :global(.js) .is-animated .bs-sl path {
+      animation-delay: 0.12s;
+    }
+    :global(.js) .is-animated .bs-gt path {
+      animation-delay: 0.24s;
+    }
+  }
+
+  /*
+   * Rolagem: descendo a página, os traços voltam a "< / >" (o caminho inverso
+   * da abertura). Animação ligada à rolagem, aplicada ao <path> para não
+   * conflitar com a abertura (no <g>) nem com a paralaxe (translate no <g>).
+   */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(.js) .is-animated .bs-part path {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation:
+          bs-stroke 0.75s var(--ease-out) both,
+          var(--bs-undo) linear both;
+      }
+      :global(.js) .is-animated .bs-lt path {
+        --bs-undo: bs-undo-lt;
+      }
+      :global(.js) .is-animated .bs-sl path {
+        --bs-undo: bs-undo-sl;
+        animation-delay: 0.12s, 0s;
+      }
+      :global(.js) .is-animated .bs-gt path {
+        --bs-undo: bs-undo-gt;
+        animation-delay: 0.24s, 0s;
+      }
+      /* Linha do tempo em regra própria (o minificador não pode fundi-la ao atalho). */
+      :global(html.js) svg.is-animated .bs-part path {
+        animation-timeline: auto, scroll(root);
+        animation-range: normal, 0px 75vh;
+      }
+    }
+  }
+  @keyframes bs-undo-lt {
+    to {
+      transform: translate(-100px, 39px);
+    }
+  }
+  @keyframes bs-undo-sl {
+    to {
+      transform: translate(-121.5px, 169px) rotate(90deg);
+    }
+  }
+  @keyframes bs-undo-gt {
+    to {
+      transform: translate(212px, -113px);
+    }
+  }
+
+  @keyframes bs-stroke {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes bs-draw {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Posições iniciais: os três traços centralizados numa linha, como "< / >". */
+  @keyframes bs-lt {
+    from {
+      transform: translate(-100px, 39px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes bs-sl {
+    from {
+      transform: translate(-121.5px, 169px) rotate(90deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes bs-gt {
+    from {
+      transform: translate(212px, -113px);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

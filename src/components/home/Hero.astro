@@ -1,0 +1,490 @@
+---
+import { Picture } from 'astro:assets';
+import BrandSymbol from '../ui/BrandSymbol.astro';
+import Icon from '../ui/Icon.astro';
+import workspace from '../../assets/photos/workspace.png';
+import { site } from '../../config/site';
+import { getDictionary } from '../../i18n';
+
+const t = getDictionary(Astro.currentLocale);
+const socials = [
+  { href: site.links.github, label: 'GitHub', icon: 'siGithub' },
+  { href: site.links.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+].filter((s) => s.href);
+const domains = t.hero.domains;
+---
+
+<section class="hero" data-spot id="topo" aria-labelledby="hero-title" data-hero>
+  <div class="hero-grid container">
+    <p class="eyebrow hero-eyebrow">{t.hero.eyebrow}</p>
+
+    <h1 class="hero-name display" id="hero-title">
+      <span class="line-mask"><span class="n1">{t.hero.first}</span></span>
+      <span class="line-mask"><span class="n2">{t.hero.last}</span></span>
+    </h1>
+
+    <figure class="hero-figure">
+      <div class="frame" data-hero-frame>
+        <Picture
+          src={workspace}
+          formats={['avif', 'webp']}
+          widths={[420, 698]}
+          sizes="(min-width: 1024px) 42vw, 100vw"
+          alt=""
+          loading="eager"
+          fetchpriority="high"
+          class="photo"
+        />
+        <div class="shade" aria-hidden="true"></div>
+        <BrandSymbol animated class="hero-symbol" />
+        <span class="tick tl" aria-hidden="true"></span>
+        <span class="tick tr" aria-hidden="true"></span>
+        <span class="tick bl" aria-hidden="true"></span>
+        <span class="tick br" aria-hidden="true"></span>
+      </div>
+      <figcaption class="mono">fig. 01 — {t.hero.figure}</figcaption>
+    </figure>
+
+    <div class="hero-bottom">
+      <p class="hero-intro">{t.hero.intro}</p>
+      <div class="hero-actions">
+        <a class="btn" href="#projetos">
+          {t.hero.cta}
+          <Icon name="arrow-down" class="icon-down" />
+        </a>
+        {
+          socials.map((s) => (
+            <a class="social link" href={s.href} target="_blank" rel="noopener noreferrer">
+              <Icon name={s.icon} />
+              {s.label}
+              <span class="sr-only">{t.a11y.external}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="status-wrap container">
+  <div class="status mono">
+    <p class="st-local">
+      <span class="dot" aria-hidden="true"></span>
+      {site.location}
+      <span class="sep" aria-hidden="true">—</span>
+      <span class="sr-only">{t.hero.status.local}:</span>
+      <time data-clock data-tz={site.timeZone}>--:--</time>
+    </p>
+    <p class="st-domains" aria-hidden="true">
+      {domains.map((d, i) => <span>{i > 0 && <i>·</i>}{d}</span>)}
+    </p>
+    <p class="st-scroll" aria-hidden="true">
+      {t.hero.status.scroll}
+      <span class="scroll-line"></span>
+    </p>
+  </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/hero';
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--header-h) + clamp(1.5rem, 4vh, 3rem));
+    overflow: clip;
+    background:
+      radial-gradient(60% 50% at 85% 20%, rgb(117 115 244 / 0.1), transparent 70%),
+      radial-gradient(50% 40% at 10% 90%, rgb(54 188 240 / 0.06), transparent 70%),
+      var(--ink-950);
+  }
+
+  /* Grade de fundo muito sutil — referência a papel milimetrado / canvas de design */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(148 163 184 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(148 163 184 / 0.05) 1px, transparent 1px);
+    background-size: calc(100% / 12) 6rem;
+    mask-image: radial-gradient(80% 70% at 40% 40%, #000 20%, transparent 80%);
+    pointer-events: none;
+  }
+
+  /* Perto do cursor a grade acende: uma cópia mais clara, revelada por uma máscara
+     circular que segue o mouse (posição vinda de scripts/spotlight.ts). */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(54 188 240 / 0.32) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(117 115 244 / 0.28) 1px, transparent 1px);
+    background-size: calc(100% / 12) 6rem;
+    mask-image: radial-gradient(15rem circle at var(--sx, -50%) var(--sy, -50%), #000, transparent 72%);
+    opacity: 0;
+    transition: opacity 0.6s var(--ease-out);
+    pointer-events: none;
+  }
+  .hero:global(.is-lit)::after {
+    opacity: 1;
+  }
+
+  .hero-grid {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--gutter);
+    row-gap: 2rem;
+  }
+
+  .hero-eyebrow {
+    grid-column: 1 / 7;
+    grid-row: 1;
+    align-self: start;
+  }
+
+  /* ---------- Nome ---------- */
+  .hero-name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: center;
+    position: relative;
+    z-index: 2;
+    font-size: clamp(4.25rem, 13vw, 14rem);
+  }
+  .n1 {
+    font-weight: 700;
+  }
+  .n2 {
+    font-weight: 250;
+    letter-spacing: -0.05em;
+    padding-left: 0.04em;
+  }
+  .js .hero-name .line-mask > span {
+    animation: rise 1.2s var(--ease-out) both;
+  }
+  .js .hero-name .line-mask:nth-child(2) > span {
+    animation-delay: 0.1s;
+  }
+  @keyframes rise {
+    from {
+      transform: translate3d(0, 105%, 0);
+    }
+  }
+
+  /* ---------- Figura ---------- */
+  .hero-figure {
+    grid-column: 8 / -1;
+    grid-row: 1 / 4;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+  }
+  .frame {
+    position: relative;
+    flex: 1;
+    min-height: 26rem;
+    overflow: clip; /* clip, não hidden: mantém a deriva da foto ligada à rolagem da página */
+    background: var(--ink-850);
+  }
+  .frame :global(picture),
+  .frame :global(.photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .frame :global(.photo) {
+    object-fit: cover;
+    object-position: 60% 40%;
+    filter: grayscale(1) contrast(1.12) brightness(0.62);
+    transform: scale(1.08);
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .frame :global(.photo) {
+        animation: drift linear both;
+      }
+      /* A linha do tempo fica numa regra à parte: o minificador junta animation-timeline
+       ao atalho "animation", e o navegador descarta a regra inteira. */
+      .hero .frame :global(.photo) {
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: scale(1.08) translateY(6%);
+    }
+  }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgb(11 15 26 / 0.1) 0%, rgb(11 15 26 / 0) 40%, rgb(11 15 26 / 0.75) 100%),
+      linear-gradient(90deg, rgb(11 15 26 / 0.55) 0%, rgb(11 15 26 / 0) 45%),
+      linear-gradient(135deg, rgb(54 188 240 / 0.12), rgb(117 115 244 / 0.16));
+    mix-blend-mode: normal;
+  }
+  .frame :global(.hero-symbol) {
+    position: absolute;
+    width: 42%;
+    max-width: 15rem;
+    height: auto;
+    right: 12%;
+    top: 14%;
+    filter: drop-shadow(0 0 2.5rem rgb(54 188 240 / 0.35));
+  }
+  .hero-figure figcaption {
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+
+  /* Marcas de canto, como num visor */
+  .tick {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgb(255 255 255 / 0.55);
+    border-style: solid;
+    border-width: 0;
+  }
+  .tl {
+    top: 12px;
+    left: 12px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .tr {
+    top: 12px;
+    right: 12px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .bl {
+    bottom: 12px;
+    left: 12px;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .br {
+    bottom: 12px;
+    right: 12px;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .js .frame {
+    animation: unveil 1.4s var(--ease-out) 0.15s both;
+  }
+  @keyframes unveil {
+    from {
+      clip-path: inset(100% 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* ---------- Rodapé do hero ---------- */
+  .hero-bottom {
+    grid-column: 1 / 7;
+    grid-row: 3;
+    align-self: end;
+    display: grid;
+    gap: 2rem;
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+  }
+  .hero-intro {
+    max-width: 40ch;
+    font-size: var(--fs-lg);
+    line-height: 1.55;
+    color: var(--text-muted);
+    text-wrap: pretty;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .social {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--text);
+    padding-block: 0.4rem;
+  }
+  .js .hero-eyebrow,
+  .js .hero-bottom > * {
+    animation: fade-up 1s var(--ease-out) both;
+  }
+  .js .hero-bottom > :nth-child(1) {
+    animation-delay: 0.35s;
+  }
+  .js .hero-bottom > :nth-child(2) {
+    animation-delay: 0.45s;
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+
+  /* ---------- Barra de status (inspirada em editores de código) ---------- */
+  .status {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--line);
+  }
+  .status p {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+  .sep,
+  .st-domains i {
+    color: var(--text-dim);
+    font-style: normal;
+  }
+  .st-domains {
+    gap: 0.6rem;
+  }
+  .st-domains span {
+    display: inline-flex;
+    gap: 0.6rem;
+  }
+  .dot {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+  /* Pulso só com transform/opacity: roda no compositor, sem repintar */
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: pulse 2.4s var(--ease-out) infinite;
+  }
+  @keyframes pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    70%,
+    to {
+      transform: scale(3.2);
+      opacity: 0;
+    }
+  }
+  .scroll-line {
+    position: relative;
+    width: 2.5rem;
+    height: 1px;
+    overflow: hidden;
+    background: var(--line-strong);
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--cyan);
+    animation: scan 2.2s var(--ease-in-out) infinite;
+  }
+  @keyframes scan {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1100px) {
+    .hero-figure {
+      grid-column: 7 / -1;
+    }
+    .hero-bottom {
+      grid-column: 1 / 7;
+    }
+    .st-domains {
+      display: none !important;
+    }
+  }
+
+  /* ---------- Mobile: composição em pilha ---------- */
+  @media (max-width: 760px) {
+    .hero {
+      min-height: auto;
+    }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      row-gap: 1.5rem;
+    }
+    .hero-eyebrow,
+    .hero-name,
+    .hero-bottom,
+    .hero-figure {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .hero-name {
+      font-size: clamp(3.5rem, 25.5vw, 8.5rem);
+      margin-top: 0.5rem;
+    }
+    .hero-bottom {
+      order: 3;
+      padding-bottom: 0;
+      gap: 1.75rem;
+    }
+    .hero-figure {
+      order: 4;
+      margin-top: 1rem;
+      margin-inline: calc(var(--gutter) * -1);
+    }
+    .hero-figure figcaption {
+      padding-inline: var(--gutter);
+    }
+    .frame {
+      flex: none;
+      min-height: 0;
+      aspect-ratio: 4 / 4.4;
+    }
+    .frame :global(.hero-symbol) {
+      width: 38%;
+      right: 10%;
+      top: 12%;
+    }
+    .status-wrap {
+      margin-top: 1rem;
+    }
+    .st-scroll {
+      display: none !important;
+    }
+  }
+</style>

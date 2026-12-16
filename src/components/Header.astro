@@ -1,0 +1,403 @@
+---
+import BrandSymbol from './ui/BrandSymbol.astro';
+import Icon from './ui/Icon.astro';
+import LangSwitch from './ui/LangSwitch.astro';
+import { site } from '../config/site';
+import { getDictionary, localePath } from '../i18n';
+
+interface Props {
+  isHome?: boolean;
+}
+const { isHome = false } = Astro.props;
+const t = getDictionary(Astro.currentLocale);
+const home = localePath('/', Astro.currentLocale);
+const href = (id: string) => (isHome ? `#${id}` : `${home}#${id}`);
+const socials = [
+  { href: site.links.github, label: 'GitHub', icon: 'siGithub' },
+  { href: site.links.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+].filter((s) => s.href);
+---
+
+<header class="site-header" data-header>
+  <div class="bar container">
+    <a class="brand" href={isHome ? '#topo' : home} aria-label={t.a11y.home}>
+      <BrandSymbol class="brand-mark" />
+      <span class="brand-word" aria-hidden="true"><b>Gabriel</b> Carreira</span>
+    </a>
+
+    <nav class="nav" aria-label={t.a11y.mainNav}>
+      <ol role="list">
+        {
+          t.nav.map((item, i) => (
+            <li>
+              <a href={href(item.id)} data-nav-link={item.id}>
+                <span class="num mono" aria-hidden="true">0{i + 1}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+
+    <LangSwitch class="lang-bar" />
+
+    <a class="cta" href={href('contato')}>
+      {t.navCta}
+      <Icon name="arrow-up-right" />
+    </a>
+
+    <button
+      class="menu-btn"
+      type="button"
+      aria-haspopup="dialog"
+      aria-controls="menu"
+      data-menu-open
+    >
+      <span class="mono">{t.a11y.menu}</span>
+      <span class="menu-lines" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>
+
+<dialog id="menu" class="menu" aria-label={t.a11y.mainNav} data-menu>
+  <div class="menu-top container">
+    <BrandSymbol class="brand-mark" />
+    <button class="menu-close" type="button" data-menu-close>
+      <span class="mono">{t.a11y.close}</span>
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav class="container">
+    <ol role="list" class="menu-list">
+      {
+        t.nav.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <a href={href(item.id)} data-menu-link>
+              <span class="mono">0{i + 1}.</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="menu-lang container">
+    <LangSwitch />
+  </div>
+  {
+    socials.length > 0 && (
+      <ul role="list" class="menu-social container">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener noreferrer">
+              <Icon name={s.icon} />
+              {s.label}
+              <span class="sr-only">{t.a11y.external}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</dialog>
+
+<script>
+  import '../scripts/header';
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header-h);
+    transition:
+      background-color 0.4s,
+      transform 0.5s var(--ease-out);
+  }
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(11 15 26 / 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .site-header.is-scrolled::before {
+    opacity: 1;
+  }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  .bar {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-right: auto;
+  }
+  .brand :global(.brand-mark) {
+    width: 1.375rem;
+    height: auto;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .brand:hover :global(.brand-mark) {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  .brand-word {
+    font-size: 0.95rem;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-word b {
+    font-weight: 700;
+  }
+
+  .nav ol {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    transition: color 0.25s;
+  }
+  .nav a:hover,
+  .nav a[aria-current='true'] {
+    color: var(--text);
+  }
+  .nav .num {
+    font-size: 0.6875rem;
+    color: var(--text-dim);
+    transition: color 0.25s;
+  }
+  .nav a[aria-current='true'] .num {
+    color: var(--cyan);
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.2rem;
+    height: 1px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+  .nav a[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1rem;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .cta:hover {
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  }
+  .cta :global(.icon) {
+    transition: transform 0.35s var(--ease-out);
+  }
+  .cta:hover :global(.icon) {
+    transform: translate(2px, -2px);
+  }
+
+  /* Progresso de rolagem — animação ligada à rolagem, sem JS */
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--brand);
+    transform-origin: left;
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      opacity: 1;
+      animation: grow linear both;
+    }
+    /* A linha do tempo fica numa regra à parte: o minificador junta animation-timeline
+       ao atalho "animation", e o navegador descarta a regra inteira. */
+    .site-header .progress {
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .menu-btn {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .menu-lines {
+    display: grid;
+    gap: 5px;
+    width: 1.5rem;
+  }
+  .menu-lines i {
+    display: block;
+    height: 1.5px;
+    background: currentColor;
+  }
+  .menu-lines i:last-child {
+    width: 60%;
+    justify-self: end;
+  }
+
+  @media (max-width: 960px) {
+    .bar {
+      gap: 1rem;
+    }
+    .nav,
+    .cta {
+      display: none;
+    }
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- Menu em tela cheia (mobile) ---------- */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0 0 2rem;
+    border: 0;
+    color: var(--text);
+    background:
+      radial-gradient(120% 60% at 100% 0%, rgb(117 115 244 / 0.18), transparent 60%),
+      var(--ink-950);
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .menu[open] {
+    display: flex;
+    animation: menu-in 0.5s var(--ease-out);
+  }
+  .menu::backdrop {
+    background: var(--ink-950);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .menu-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+  .menu-top :global(.brand-mark) {
+    width: 1.375rem;
+  }
+  .menu-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .menu-list {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: clamp(2rem, 8vh, 5rem);
+    counter-reset: m;
+  }
+  .menu-list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.4rem;
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+  .menu-list .mono {
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--cyan);
+    transform: translateY(-1.2em);
+  }
+  .menu[open] .menu-list li {
+    animation: item-in 0.7s var(--ease-out) both;
+    animation-delay: calc(0.08s + var(--i) * 0.06s);
+  }
+  @keyframes item-in {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+  .menu-lang {
+    margin-top: 2rem;
+  }
+  .menu-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .menu-social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+</style>

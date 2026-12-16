@@ -1,0 +1,367 @@
+---
+import Icon from '../ui/Icon.astro';
+import { site } from '../../config/site';
+import { getDictionary } from '../../i18n';
+
+const t = getDictionary(Astro.currentLocale);
+const f = t.contact.form;
+const { email, whatsapp, whatsappLabel } = site.contact;
+
+const channels = [
+  site.links.linkedin && { label: 'LinkedIn', value: 'linkedin', href: site.links.linkedin, icon: 'linkedin' },
+  site.links.github && { label: 'GitHub', value: 'github', href: site.links.github, icon: 'siGithub' },
+  whatsapp && {
+    label: t.contact.whatsapp,
+    value: whatsappLabel,
+    href: `https://wa.me/${whatsapp}`,
+    icon: 'siWhatsapp',
+  },
+].filter(Boolean) as { label: string; value: string; href: string; icon: string }[];
+---
+
+<section class="contact section" data-spot id="contato" aria-labelledby="contato-title">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="container">
+    <p class="eyebrow" data-reveal>04 — {t.contact.label}</p>
+    <h2 class="title display" id="contato-title" data-reveal-lines>
+      <span class="line-mask"><span>{t.contact.title[0]}</span></span>
+      <span class="line-mask" style="--i:1"><span class="gradient-text">{t.contact.title[1]}</span></span>
+    </h2>
+
+    <div class="grid">
+      <div class="direct">
+        <p class="lead" data-reveal>{t.contact.lead}</p>
+
+        <div class="email-block" data-reveal>
+          <p class="label mono">{t.contact.email}</p>
+          <div class="email-row">
+            <a class="email link" href={`mailto:${email}`}>{email}</a>
+            <button class="copy" type="button" data-copy={email} aria-label={t.contact.copy} data-copied-label={t.contact.copied}>
+              <Icon name="copy" class="i-copy" />
+              <Icon name="check" class="i-check" />
+            </button>
+          </div>
+          <p class="copy-status mono" role="status" aria-live="polite" data-copy-status></p>
+        </div>
+
+        <ul role="list" class="channels" data-reveal>
+          {
+            channels.map((c) => (
+              <li>
+                <a href={c.href} target="_blank" rel="noopener noreferrer">
+                  <Icon name={c.icon} />
+                  <span class="c-label">{c.label}</span>
+                  <span class="c-value mono">{c.value}</span>
+                  <Icon name="arrow-up-right" class="c-arrow" />
+                  <span class="sr-only">{t.a11y.external}</span>
+                </a>
+              </li>
+            ))
+          }
+          <li class="static">
+            <Icon name="pin" />
+            <span class="c-label">{t.contact.location}</span>
+            <span class="c-value mono">{site.location}</span>
+          </li>
+        </ul>
+      </div>
+
+      {
+        site.contactEndpoint && (
+          <form
+            class="form"
+            action={site.contactEndpoint}
+            method="post"
+            novalidate
+            data-contact-form
+            data-reveal
+            data-msg-invalid={f.invalid}
+          >
+            <h3 class="form-title mono">{f.title}</h3>
+
+            <div class="field">
+              <label for="cf-name">{f.name}</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="cf-name-err" />
+              <p class="err" id="cf-name-err" data-msg={f.errors.name} />
+            </div>
+
+            <div class="field">
+              <label for="cf-email">{f.email}</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200" aria-describedby="cf-email-err" />
+              <p class="err" id="cf-email-err" data-msg={f.errors.email} />
+            </div>
+
+            <div class="field">
+              <label for="cf-message">{f.message}</label>
+              <textarea id="cf-message" name="message" rows="5" required minlength="10" maxlength="5000" placeholder={f.messageHint} aria-describedby="cf-message-err" />
+              <p class="err" id="cf-message-err" data-msg={f.errors.message} />
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label for="cf-website">{f.honeypot}</label>
+              <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="t" value="" data-form-time />
+            <input type="hidden" name="lang" value={Astro.currentLocale} />
+
+            <div class="form-foot">
+              <button class="btn" type="submit" data-submit data-sending={f.sending}>
+                <span data-submit-label>{f.submit}</span>
+                <Icon name="arrow-right" class="icon-right" />
+              </button>
+              <p class="form-status" role="status" aria-live="polite" data-form-status data-ok={f.success} data-error={f.error} data-email={email} />
+            </div>
+          </form>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../../scripts/contact';
+</script>
+
+<style>
+  .contact {
+    position: relative;
+    overflow: clip;
+    background: linear-gradient(180deg, var(--ink-900) 0%, var(--deep-900) 45%, var(--deep-800) 100%);
+  }
+  .glow {
+    position: absolute;
+    inset: auto -20% -40% -20%;
+    height: 80%;
+    background:
+      radial-gradient(40% 50% at 30% 60%, rgb(54 188 240 / 0.18), transparent 70%),
+      radial-gradient(40% 50% at 75% 50%, rgb(117 115 244 / 0.22), transparent 70%);
+    pointer-events: none;
+  }
+  .container {
+    position: relative;
+  }
+
+  .title {
+    margin-top: 1.5rem;
+    font-size: clamp(3rem, 1rem + 8.2vw, 9.5rem);
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+  }
+  .title .line-mask:first-child > span {
+    font-weight: 300;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 4rem;
+    margin-top: clamp(3.5rem, 7vw, 6rem);
+  }
+  .direct {
+    grid-column: 1 / 6;
+    display: grid;
+    gap: 2.5rem;
+    align-content: start;
+  }
+  .form {
+    grid-column: 7 / -1;
+  }
+
+  .label,
+  .form-title {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .email-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+  }
+  .email {
+    font-size: clamp(1.15rem, 0.8rem + 1.5vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    word-break: break-all;
+  }
+  .copy {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: background-color 0.3s;
+  }
+  .copy:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .copy :global(.icon) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.25s,
+      transform 0.35s var(--ease-out);
+  }
+  .copy :global(.i-check) {
+    opacity: 0;
+    transform: scale(0.5);
+    color: var(--cyan);
+  }
+  .copy.is-done :global(.i-copy) {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  .copy.is-done :global(.i-check) {
+    opacity: 1;
+    transform: none;
+  }
+  .copy-status {
+    min-height: 1.2em;
+    margin-top: 0.4rem;
+    font-size: var(--fs-xs);
+    color: var(--cyan);
+  }
+
+  .channels {
+    border-top: 1px solid var(--line);
+  }
+  .channels li > a,
+  .channels li.static {
+    display: grid;
+    grid-template-columns: 1.25rem auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .channels li.static {
+    grid-template-columns: 1.25rem auto 1fr;
+  }
+  .channels a {
+    transition: padding 0.45s var(--ease-out);
+  }
+  .channels a:hover {
+    padding-left: 0.5rem;
+  }
+  .c-label {
+    font-weight: 500;
+  }
+  .c-value {
+    justify-self: end;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .channels :global(.c-arrow) {
+    color: var(--text-dim);
+    transition:
+      transform 0.4s var(--ease-out),
+      color 0.3s;
+  }
+  .channels a:hover :global(.c-arrow) {
+    transform: translate(2px, -2px);
+    color: var(--cyan);
+  }
+
+  /* ---------- Formulário ---------- */
+  .form {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: 14px;
+    background: rgb(11 15 26 / 0.45);
+    box-shadow: inset 0 0 0 1px rgb(148 163 184 / 0.16);
+  }
+  .field {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .field label {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.75rem 0;
+    font-size: var(--fs-base);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    border-radius: 0;
+    transition: border-color 0.3s;
+    resize: vertical;
+  }
+  .field textarea {
+    min-height: 8rem;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--text-dim);
+  }
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-bottom-color: var(--cyan);
+  }
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    box-shadow: 0 1px 0 0 var(--cyan);
+  }
+  .field [aria-invalid='true'] {
+    border-bottom-color: #ff8a8a;
+  }
+  .err {
+    min-height: 0;
+    font-size: var(--fs-xs);
+    color: #ffb4b4;
+  }
+  .err:empty {
+    display: none;
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .form-foot {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .btn[aria-busy='true'] {
+    pointer-events: none;
+    opacity: 0.75;
+  }
+  .form-status {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .form-status:empty {
+    display: none;
+  }
+  .form-status[data-state='ok'] {
+    color: #8fe3c0;
+  }
+  .form-status[data-state='error'] {
+    color: #ffb4b4;
+  }
+  .form-status a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 960px) {
+    .direct,
+    .form {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

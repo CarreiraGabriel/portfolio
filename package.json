@@ -1,0 +1,32 @@
+{
+  "name": "gabriel-carreira-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs && node scripts/check-csp.mjs",
+    "preview": "node scripts/serve-dist.mjs 4322",
+    "check": "astro check",
+    "test": "node --test tests/contact-function.test.ts",
+    "test:e2e": "node tests/smoke.mjs",
+    "screenshots": "node scripts/shoot.mjs http://localhost:4321 screenshots / /projetos/emdia/",
+    "assets:icons": "node scripts/generate-icons.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "astro": "^7.5.1",
+    "sharp": "^0.35.6",
+    "simple-icons": "^16.41.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "playwright": "^1.66.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

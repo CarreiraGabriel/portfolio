@@ -1,0 +1,13 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Notice from '../../../components/ui/Notice.astro';
+import { site } from '../../../config/site';
+import { getDictionary, localePath } from '../../../i18n';
+const t = getDictionary(Astro.currentLocale);
+---
+
+<Base title={t.sent.errTitle} noindex>
+  <Notice title={t.sent.errTitle} cta={t.sent.back} href={`${localePath('/', Astro.currentLocale)}#contato`}>
+    <p>{t.sent.errBody} <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+  </Notice>
+</Base>

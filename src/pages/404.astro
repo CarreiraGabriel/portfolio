@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Notice from '../components/ui/Notice.astro';
+import { getDictionary, localePath } from '../i18n';
+const t = getDictionary(Astro.currentLocale);
+---
+
+<Base title={t.notFound.title} noindex>
+  <Notice code="404" title={t.notFound.title} cta={t.notFound.cta} href={localePath('/', Astro.currentLocale)}>
+    <p>{t.notFound.body}</p>
+  </Notice>
+</Base>

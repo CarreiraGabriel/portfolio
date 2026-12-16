@@ -1,0 +1,57 @@
+---
+/** Página simples de mensagem (404, confirmação do formulário). */
+import BrandSymbol from './BrandSymbol.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  code?: string;
+  title: string;
+  cta: string;
+  href: string;
+}
+const { code, title, cta, href } = Astro.props;
+---
+
+<section class="notice container">
+  <BrandSymbol class="n-symbol" />
+  {code && <p class="eyebrow">{code}</p>}
+  <h1>{title}</h1>
+  <div class="n-body"><slot /></div>
+  <a class="btn" href={href}>
+    {cta}
+    <Icon name="arrow-right" class="icon-right" />
+  </a>
+</section>
+
+<style>
+  .notice {
+    min-height: 82svh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: 4rem;
+  }
+  .notice :global(.n-symbol) {
+    width: 3.5rem;
+    margin-bottom: 1rem;
+  }
+  h1 {
+    font-size: var(--fs-3xl);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    max-width: 16ch;
+  }
+  .n-body {
+    max-width: 46ch;
+    font-size: var(--fs-lg);
+    color: var(--text-muted);
+  }
+  .n-body :global(a) {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

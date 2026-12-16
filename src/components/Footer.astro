@@ -1,0 +1,216 @@
+---
+import BrandSymbol from './ui/BrandSymbol.astro';
+import Icon from './ui/Icon.astro';
+import { site } from '../config/site';
+import { getDictionary, localePath } from '../i18n';
+
+interface Props {
+  isHome?: boolean;
+}
+const { isHome = false } = Astro.props;
+const t = getDictionary(Astro.currentLocale);
+const home = localePath('/', Astro.currentLocale);
+const year = new Date().getFullYear();
+const links = [
+  site.links.github && { href: site.links.github, label: 'GitHub' },
+  site.links.linkedin && { href: site.links.linkedin, label: 'LinkedIn' },
+  { href: `mailto:${site.contact.email}`, label: 'E-mail' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+
+<footer class="footer" data-spot>
+  <div class="container">
+    <div class="row">
+      <nav class="f-nav" aria-label={t.a11y.footer}>
+        <ul role="list">
+          {
+            t.nav.map((n) => (
+              <li>
+                <a class="link" href={isHome ? `#${n.id}` : `${home}#${n.id}`}>{n.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <ul role="list">
+          {
+            links.map((l) => (
+              <li>
+                {l.href.startsWith('mailto:') ? (
+                  <a class="link" href={l.href}>{l.label}</a>
+                ) : (
+                  <a class="link" href={l.href} target="_blank" rel="noopener noreferrer">
+                    {l.label}
+                    <span class="sr-only">{t.a11y.external}</span>
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <a class="top mono" href={isHome ? '#topo' : '#conteudo'}>
+        {t.footer.top}
+        <Icon name="arrow-up" />
+      </a>
+    </div>
+
+    <!-- Assinatura: o símbolo e o nome no peso do logotipo (negrito + leve) -->
+    <div class="signature" aria-hidden="true">
+      <BrandSymbol class="sig-symbol" />
+      <p class="sig-word"><b>Gabriel</b> Carreira</p>
+    </div>
+
+    <div class="legal mono">
+      <span>© {year} {site.name}</span>
+      <span>{t.footer.built}</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-top: clamp(4rem, 8vw, 7rem);
+    padding-bottom: 2rem;
+    background: var(--ink-950);
+    border-top: 1px solid var(--line);
+    overflow: clip;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+  }
+  .f-nav {
+    display: flex;
+    gap: clamp(3rem, 8vw, 8rem);
+  }
+  .f-nav ul {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .f-nav a:hover {
+    color: var(--text);
+  }
+  .top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.3s;
+  }
+  .top:hover {
+    color: var(--text);
+  }
+  .top :global(.icon) {
+    transition: transform 0.4s var(--ease-out);
+  }
+  .top:hover :global(.icon) {
+    transform: translateY(-3px);
+  }
+
+  .signature {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 2rem);
+    margin-top: clamp(4rem, 10vw, 9rem);
+    white-space: nowrap;
+  }
+  .signature :global(.sig-symbol) {
+    flex: none;
+    width: clamp(2.5rem, 9vw, 9rem);
+    transition: transform 1s var(--ease-out);
+  }
+  .signature:hover :global(.sig-symbol) {
+    transform: rotate(-10deg);
+  }
+  .sig-word {
+    font-size: clamp(2.6rem, 11.2vw, 12.5rem);
+    font-weight: 250;
+    letter-spacing: -0.055em;
+    line-height: 0.85;
+    color: var(--text);
+  }
+  .sig-word b {
+    font-weight: 700;
+  }
+
+  /*
+   * Ao chegar ao rodapé: o símbolo desenha os próprios traços e um degradê da
+   * marca percorre o nome — fecha a página com o gesto da abertura.
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .signature :global(.sig-symbol path) {
+        stroke-dasharray: 1;
+        animation: sig-draw linear both;
+      }
+      .sig-word {
+        background: linear-gradient(
+            100deg,
+            var(--text) 0 38%,
+            var(--cyan) 46%,
+            var(--violet) 54%,
+            var(--text) 62% 100%
+          )
+          100% 0 / 320% 100% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: sig-sweep linear both;
+      }
+      /* Linhas do tempo em regra própria (o minificador não pode fundi-las ao atalho). */
+      /* As duas seguem a entrada do rodapé inteiro na tela (linha do tempo --footer). */
+      .footer {
+        view-timeline: --footer block;
+      }
+      .footer .signature :global(.sig-symbol path) {
+        animation-timeline: --footer;
+        animation-range: entry 10% entry 70%;
+      }
+      .footer .signature .sig-word {
+        animation-timeline: --footer;
+        animation-range: entry 30% entry 100%;
+      }
+    }
+  }
+  @keyframes sig-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes sig-sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--fs-xs);
+    color: var(--text-dim);
+  }
+  .legal span:first-child {
+    color: var(--text-muted);
+  }
+</style>
