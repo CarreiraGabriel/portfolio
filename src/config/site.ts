@@ -19,7 +19,7 @@ export const site = {
 
   contact: {
     // Contato direto.
-    email: 'gabrielcarreira@outlook.com.br',
+    email: 'contato@gabrielcarreira.dev',
     /** Somente dígitos, com DDI. Deixe '' para ocultar o WhatsApp. */
     whatsapp: '5511945458160',
     whatsappLabel: '+55 11 94545-8160',
