@@ -9,7 +9,7 @@
  *   RESEND_API_KEY  (secret)  chave da API do Resend
  *   CONTACT_TO                e-mail que recebe as mensagens
  *   CONTACT_FROM              remetente verificado no Resend, ex.:
- *                             "Portfólio <site@gabrielcarreira.com.br>"
+ *                             "Portfólio <site@gabrielcarreira.dev>"
  *
  * Aceita JSON (envio via fetch) ou form-urlencoded (sem JavaScript; nesse
  * caso responde com redirecionamento para /contato/enviado/ ou /contato/erro/,

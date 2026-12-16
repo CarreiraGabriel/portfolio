@@ -5,7 +5,7 @@
  */
 export const site = {
   /** Domínio final (usado em canonical, Open Graph e sitemap). */
-  url: 'https://gabrielcarreira.com.br',
+  url: 'https://gabrielcarreira.dev',
   name: 'Gabriel Carreira',
   role: 'Desenvolvedor de software',
   location: 'Jundiaí, SP',

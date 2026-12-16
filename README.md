@@ -65,10 +65,9 @@ de `dist/` são servidas direto pela Cloudflare e o Worker (`worker/index.ts`) s
    - Deploy command: `npx wrangler deploy`
    - Variável de build `NODE_VERSION` = `22` (o `.nvmrc` também indica a versão)
 3. Salve e faça o deploy. A cada envio para `main`, o site é publicado de novo.
-   O endereço inicial fica em `portfolio.<sua-conta>.workers.dev`.
-4. **Domínio:** em *Settings → Domains & Routes*, adicione `gabrielcarreira.com.br` (ou o
-   domínio que usar) e ajuste `url` em `src/config/site.ts` e a linha `Sitemap:` em
-   `public/robots.txt`.
+   O site está em **https://gabrielcarreira.dev** (domínio ligado em *Settings → Domains &
+   Routes*). Para trocar de domínio, ajuste também `url` em `src/config/site.ts` e a linha
+   `Sitemap:` em `public/robots.txt`.
 
 Sem Git: `npm run deploy` (faz o build e publica com o Wrangler logado na sua conta).
 
@@ -89,7 +88,7 @@ tempo mínimo de preenchimento) e entrega o e-mail pela API do [Resend](https://
 2. No projeto da Cloudflare, em **Settings → Variables and Secrets**, crie:
    - `RESEND_API_KEY` (tipo *Secret*)
    - `CONTACT_TO` — quem recebe, ex.: `gabrielcarreira@outlook.com.br`
-   - `CONTACT_FROM` — remetente verificado, ex.: `Portfólio <site@gabrielcarreira.com.br>`
+   - `CONTACT_FROM` — remetente verificado, ex.: `Portfólio <site@gabrielcarreira.dev>`
 3. Faça um novo deploy.
 
 Sem essas variáveis a função responde `503` e o site mostra uma mensagem de erro
@@ -103,7 +102,6 @@ preencha e rode `npm run build && npx wrangler dev`.
 
 | Onde | O quê |
 | --- | --- |
-| `src/config/site.ts` | Confirmar o domínio (`url`) |
 | `src/content/projects/*/emdia.md` | Trocar `links.live` pelo link da loja quando o app for publicado |
 | `src/data/stack.ts` | Revisar a categoria "Ferramentas" (Git e Linux foram inferidos) |
 | `src/assets/photos/` | Substituir `workspace.png` (foto do hero) por um original em alta resolução, com o mesmo nome |
